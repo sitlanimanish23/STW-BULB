@@ -203,7 +203,7 @@ object Engine {
                 val arr = JSONArray()
                 bs.forEachIndexed { i, b -> arr.put(JSONObject(b.toString()).put("online", fs[i].get())) }
                 return JSONObject().put("bulbs", arr).put("cal", S.getJSONObject("cal")).put("ap", apf.get())
-                    .put("name", S.optString("name")).put("auto", S.getJSONArray("auto")).put("fx", fxName).put("sc", JSONArray(scenes))
+                    .put("name", S.optString("name")).put("auto", S.getJSONArray("auto")).put("fx", fxName).put("shake", S.optBoolean("shake")).put("sc", JSONArray(scenes))
             }
             "fx" -> fx(t, o.optString("name"), o.optInt("sp", 5), o.optInt("bpm", 120))
             "addauto" -> { S.getJSONArray("auto").put(JSONObject().put("id", "a" + System.currentTimeMillis()).put("name", o.optString("name")).put("time", o.getString("time")).put("action", o.getString("action")).put("days", o.optJSONArray("days") ?: JSONArray()).put("bulb", o.optString("bulb", "*")).put("on", true)); save(); schedAll() }
@@ -236,6 +236,7 @@ object Engine {
 
     // ---------- effects (run in a foreground service, so they continue with the screen off) ----------
     @Volatile var fxId = 0
+    @Volatile var allOn = false
     @Volatile var fxName = ""
     fun hsv(h: Double): JSONArray { val c = Color.HSVToColor(floatArrayOf((h * 360).toFloat(), 1f, 1f)); return JSONArray(listOf(Color.red(c), Color.green(c), Color.blue(c))) }
     fun col(t: String, r: Double, g: Double, b: Double) = fast(t, "color", JSONArray(listOf(r, g, b)))
@@ -261,6 +262,22 @@ object Engine {
             "heart" -> { for (k in doubleArrayOf(1.0, .2, .8, .15)) { col(t, 255 * k, 0.0, 10 * k); Thread.sleep(160) }; Thread.sleep(550) }
             "sunrise" -> { for (i in 0..100) { if (me != fxId) break; val k = i / 100.0; col(t, 255 * (.15 + .85 * k), 255 * k * k * .75, 255 * k.pow(3) * .45); Thread.sleep(sp * 600L) }; endFx(me); return }
             "sleep" -> { for (i in 0..100) { if (me != fxId) break; fast(t, "bright", (100 - i * .95).toInt()); Thread.sleep(sp * 600L) }; if (me == fxId) act(t, "off", null); endFx(me); return }
+            "fireplace" -> { val k = .5 + .5 * R.nextDouble(); col(t, 255 * k, (30 + 40 * R.nextDouble()) * k, 2.0); Thread.sleep(((120 + 380 * R.nextDouble()) * (11 - sp) / 5).toLong()) }
+            "aurora" -> { h += .03 * sp / 5; col(t, 60 + 60 * sin(h * 1.3), 160 + 95 * sin(h), 120 + 100 * cos(h * .8)); Thread.sleep(150) }
+            "lava" -> { h += .03 * sp / 5; col(t, 200 + 55 * sin(h), 20 + 40 * sin(h * 1.7), 60 + 60 * cos(h * .6)); Thread.sleep(150) }
+            "police" -> { for (c in listOf(doubleArrayOf(255.0, 0.0, 0.0), doubleArrayOf(0.0, 0.0, 255.0))) { for (j in 0..1) { col(t, c[0], c[1], c[2]); Thread.sleep(70); col(t, 0.0, 0.0, 0.0); Thread.sleep(60) }; Thread.sleep(80) } }
+            "disco" -> { fast(t, "color", hsv(R.nextDouble())); Thread.sleep(maxOf(80, 450 - sp * 40).toLong()) }
+            "breathe" -> { h += .12 * sp / 5; val k = (1 + sin(h)) / 2; col(t, 0.0, 10 + 214 * k, 10 + 188 * k); Thread.sleep(80) }
+            "comet" -> { for (i in 8 downTo 0) { col(t, 120.0 * i / 8, 160.0 * i / 8, 255.0 * i / 8); Thread.sleep(60) }; Thread.sleep(500 + (1500 * R.nextDouble()).toLong()) }
+            "fireflies" -> { col(t, 0.0, 0.0, 0.0); Thread.sleep(300 + (1500 * R.nextDouble()).toLong()); col(t, 180.0, 255.0, 40.0); Thread.sleep(120 + (300 * R.nextDouble()).toLong()) }
+            "sunset" -> { for (i in 100 downTo 0) { if (me != fxId) break; val k = i / 100.0; col(t, 255 * (.15 + .85 * k), 255 * k * k * .75, 255 * k.pow(3) * .45); Thread.sleep(sp * 600L) }; if (me == fxId) act(t, "off", null); endFx(me); return }
+            "diwali" -> { val c = listOf(doubleArrayOf(255.0, 170.0, 20.0), doubleArrayOf(255.0, 90.0, 0.0), doubleArrayOf(255.0, 0.0, 120.0), doubleArrayOf(255.0, 40.0, 0.0))[R.nextInt(4)]; val k = .4 + .6 * R.nextDouble(); col(t, c[0] * k, c[1] * k, c[2] * k); Thread.sleep(((100 + 250 * R.nextDouble()) * (11 - sp) / 5).toLong()) }
+            "holi" -> { fast(t, "color", hsv(R.nextDouble())); Thread.sleep(300 + (600 * R.nextDouble()).toLong()) }
+            "tricolor" -> { for (c in listOf(doubleArrayOf(255.0, 103.0, 0.0), doubleArrayOf(255.0, 255.0, 255.0), doubleArrayOf(4.0, 160.0, 56.0))) { if (me != fxId) break; col(t, c[0], c[1], c[2]); Thread.sleep(10000L / sp) } }
+            "neon" -> { col(t, 0.0, 255.0, 255.0); Thread.sleep(400); col(t, 0.0, 0.0, 0.0); Thread.sleep(50); col(t, 255.0, 0.0, 255.0); Thread.sleep(400); col(t, 0.0, 0.0, 0.0); Thread.sleep(50) }
+            "rain" -> { col(t, 10.0, 30.0, 80 + 60 * R.nextDouble()); Thread.sleep(200 + (600 * R.nextDouble()).toLong()); if (R.nextInt(4) == 0) { col(t, 30.0, 80.0, 200.0); Thread.sleep(80) } }
+            "ice" -> { col(t, 120 + 100 * R.nextDouble(), 200 + 55 * R.nextDouble(), 255.0); Thread.sleep(150 + (250 * R.nextDouble()).toLong()) }
+            "christmas" -> { col(t, 255.0, 0.0, 0.0); Thread.sleep(10000L / sp / 2 + 300); col(t, 0.0, 255.0, 0.0); Thread.sleep(10000L / sp / 2 + 300) }
             else -> return
         }
     }

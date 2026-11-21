@@ -10,6 +10,10 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.*
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import org.json.JSONArray
 
 fun Service.goForeground(id: Int, text: String, type: Int) {
@@ -78,4 +82,34 @@ class AlarmReceiver : BroadcastReceiver() {
         val pr = goAsync()
         Engine.pool.execute { try { if (i.action == Intent.ACTION_BOOT_COMPLETED) Engine.schedAll() else Engine.runAuto(i.getStringExtra("id") ?: "") } finally { pr.finish() } }
     }
+}
+
+class ShakeService : Service(), SensorEventListener {
+    private var wl: PowerManager.WakeLock? = null
+    private var last = 0L; private var first = 0L; private var cnt = 0
+    override fun onBind(i: Intent?): IBinder? = null
+    override fun onStartCommand(i: Intent?, f: Int, s: Int): Int {
+        Engine.init(this)
+        goForeground(3, "Shake 3 times to toggle lights", ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        val sm = getSystemService(SENSOR_SERVICE) as SensorManager
+        sm.unregisterListener(this)
+        sm.registerListener(this, sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_GAME)
+        if (wl == null) { wl = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "stw:shake"); wl?.acquire() }
+        return START_STICKY
+    }
+    override fun onSensorChanged(e: SensorEvent) {
+        val g = Math.sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble()) / 9.81
+        val n = System.currentTimeMillis()
+        if (g > 2.7 && n - last > 180) {
+            last = n
+            if (n - first > 1200) { first = n; cnt = 0 }
+            if (++cnt >= 3) {
+                cnt = 0; first = 0
+                @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as Vibrator).vibrate(60)
+                Engine.pool.execute { Engine.bindWifi(); Engine.fx("*", "stop", 5, 120); Engine.allOn = !Engine.allOn; Engine.act("*", if (Engine.allOn) "on" else "off", null) }
+            }
+        }
+    }
+    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+    override fun onDestroy() { (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(this); wl?.release(); super.onDestroy() }
 }

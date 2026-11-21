@@ -28,6 +28,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
         @JavascriptInterface
+        fun shake(on: Boolean) {
+            Engine.S.put("shake", on); Engine.save()
+            runOnUiThread { if (on) startForegroundService(Intent(this@MainActivity, ShakeService::class.java)) else stopService(Intent(this@MainActivity, ShakeService::class.java)) }
+        }
+        @JavascriptInterface
         fun sync(on: Boolean) {
             runOnUiThread {
                 if (on) cap.launch((getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager).createScreenCaptureIntent())
@@ -39,7 +44,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Engine.init(this)
-        val cmd = intent?.getStringExtra("cmd")   // launcher shortcuts / voice: run silently and close
+        val hostCmd = intent?.data?.host?.let { if (it == "on" || it == "off") it else it.replaceFirstChar { c -> c.uppercase() } }
+        val cmd = intent?.getStringExtra("cmd") ?: hostCmd   // launcher shortcuts / voice: run silently and close
         if (cmd != null) {
             Engine.pool.execute { Engine.bindWifi(); if (cmd == "on" || cmd == "off") Engine.act("*", cmd, null) else Engine.scene("*", cmd); runOnUiThread { finish() } }
             return
@@ -59,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(Bridge(), "Android")
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS), 1)
+        if (Engine.S.optBoolean("shake")) startForegroundService(Intent(this, ShakeService::class.java))
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
