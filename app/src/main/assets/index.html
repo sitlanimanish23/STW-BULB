@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>STW Bulb</title>
+<meta name=theme-color content="#f3f7f5"><style>
+:root{--ac:#00e0c6;--tx:#e8f1ff;--mu:#8da2bd;--gl:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;font:16px/1.35 system-ui,sans-serif;color:var(--tx);background:radial-gradient(1200px 600px at 50% -10%,#10405a,#0a1424 45%,#060a13) fixed;max-width:520px;padding:12px 14px 96px;min-height:100vh}
+h1{margin:8px 0 0;font-size:30px;font-weight:800;background:linear-gradient(90deg,#fff,var(--ac));-webkit-background-clip:text;color:transparent}
+h3{margin:4px 0 10px;font-size:14px;letter-spacing:.06em;color:#bfe9f2;text-transform:uppercase}p,small{color:var(--mu);margin:2px 0}
+button,select,input{font:inherit;color:var(--tx);background:var(--gl);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;backdrop-filter:blur(8px)}input::placeholder{color:#6b7f99}select option{color:#000}
+button{transition:.15s}button:active{transform:scale(.94)}
+.pri{background:linear-gradient(135deg,var(--ac),#2a7bff);color:#04121c;font-weight:700;border:0;box-shadow:0 0 18px #00e0c655}
+.card{background:var(--gl);border:1px solid var(--bd);border-radius:22px;padding:14px;margin:12px 0;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0006}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top{display:flex;justify-content:space-between;align-items:center}
+.top img,#pin img{background:#fff;border-radius:14px;padding:5px 8px}.top img{height:42px}
+.sum{background:linear-gradient(135deg,#ffb02033,#ff6a0011);border:1px solid #ffb02055;border-radius:16px;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dev{background:var(--gl);border:1px solid var(--bd);border-radius:22px;padding:12px;backdrop-filter:blur(12px)}
+.dev.on{background:linear-gradient(160deg,#ffb02030,#ffffff0a);border-color:#ffb02088;box-shadow:0 0 26px #ffb02040}.dev b{display:block;margin-top:6px}
+.pw{width:44px;height:44px;border-radius:50%;padding:0;font-size:18px}.pw.on{background:var(--ac);color:#04121c;border:0;box-shadow:0 0 16px var(--ac)}
+input[type=range]{width:100%;padding:0;height:30px;accent-color:var(--ac);background:none;border:0}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e44;margin-right:5px}.d.u{background:#2fe69a;box-shadow:0 0 8px #2fe69a}
+nav{position:fixed;bottom:10px;left:12px;right:12px;max-width:496px;margin:auto;display:flex;background:#0b1424ee;border:1px solid var(--bd);border-radius:24px;padding:6px;backdrop-filter:blur(16px);box-shadow:0 6px 30px #000a;z-index:5}
+nav button{flex:1;border:0;background:none;font-size:11px;padding:6px 2px;color:var(--mu)}nav button i{display:block;font-style:normal;font-size:20px}nav .sel{color:var(--ac);text-shadow:0 0 10px var(--ac)}
+.s{display:none}.s.on{display:block;animation:f .35s}@keyframes f{from{opacity:0;transform:translateY(10px)}}
+#glow{width:170px;height:170px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:80px;transition:background .3s}
+.seg{display:flex;background:#0006;border-radius:14px;padding:3px}.seg button{flex:1;border:0;background:none}.seg .sel{background:var(--ac);color:#04121c;font-weight:700}
+.sc{height:88px;border-radius:18px;color:#fff;font-weight:800;display:flex;align-items:flex-end;padding:12px;border:0;text-align:left;box-shadow:0 6px 20px #0008}
+.sw{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid #fff8}.chip{border-radius:22px;padding:8px 13px}
+.g{width:calc(50% - 4px);height:70px;border-radius:16px;opacity:.5;border:0}.g.on{opacity:1;box-shadow:0 0 26px #fff8}
+#toast{position:fixed;left:14px;right:14px;bottom:84px;background:#0b1424;border:1px solid var(--ac);color:#fff;padding:10px 12px;border-radius:14px;display:none;z-index:9}
+#pin{position:fixed;inset:0;background:radial-gradient(900px 500px at 50% 0,#10405a,#060a13);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#pin img{width:min(300px,80%)}#pin input{text-align:center;font-size:26px;letter-spacing:10px;width:230px}
+</style></head><body>
+<div id=pin><img src=logo.png><div id=pt>Enter family PIN</div><input id=pi type=password inputmode=numeric maxlength=8><button class=pri id=pb>Unlock</button></div>
+<div class=top><img src=logo.png><button class=chip onclick="load()">⟳</button></div>
+<div class="s on" id=s0><h1>My Home</h1><p id=hi></p><div class=sum id=sum></div><div class=grid id=cards></div><div id=none class=card style="display:none">No bulbs yet. Open <b>Settings → Add a bulb</b>.</div></div>
+<div class=s id=s6><div class=row><button onclick="back()">←</button><h3 id=dn style="margin:0"></h3></div>
+<div id=glow>💡</div><div class=row style="justify-content:center"><button class=pw id=dp onclick="pw(cur)">⏻</button></div>
+<div class=card><div class=row style="justify-content:space-between"><b>Brightness</b><span id=bv>100%</span></div><input type=range id=br min=5 max=100 value=100>
+<div class=seg style="margin:10px 0"><button id=mw onclick="mode('w')">White</button><button id=mc onclick="mode('c')">Colour</button></div>
+<div id=pw_><div class=row style="justify-content:space-between"><b>Warmth</b><span id=tv>4000 K</span></div><input type=range id=tp min=2700 max=6500 step=100 value=4000><div class=row style="justify-content:space-between"><small>2700 K</small><small>6500 K</small></div></div>
+<div id=pc style="display:none"><canvas id=wh width=240 height=240 style="width:240px;height:240px;display:block;margin:auto;touch-action:none"></canvas><b>Saved colours</b><div class=row id=mem style="margin-top:6px"></div></div></div></div>
+<div class=s id=s1><h1>Scenes</h1><p>Set the mood in one tap</p><div class=grid id=scn style="margin:10px 0"></div>
+<div class=card><h3>✨ Effects</h3><div class=row id=fxl></div>Speed<input type=range id=sp min=1 max=10 value=5>BPM (beat jump)<input type=range id=bpm min=60 max=180 value=120></div></div>
+<div class=card><h3>😴 Sleep timer</h3><div class=row><button class=chip onclick="slp(15)">15 min</button><button class=chip onclick="slp(30)">30 min</button><button class=chip onclick="slp(60)">1 hour</button></div><small>Fades the light out slowly, then switches it off — even with the screen off.</small></div></div>
+<div class=s id=s2><h1>Fun</h1><div class=card><h3>🖥 Screen colour sync</h3><p>The bulb follows the colours on your screen — great for movies and games.</p><button class=pri id=sy>Start screen sync</button></div>
+<div class=card><h3>🎯 Hue hunter</h3><div class=row><button class=pri id=hh1>New colour</button><span id=hhi></span></div><input type=range id=hhs min=0 max=359 value=0 style="background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);border-radius:14px"><button id=hh2 style="width:100%;margin-top:6px">Lock in my guess</button></div>
+<div class=card><h3>🥁 Rhythm tap</h3><div class=row><button class=pri id=rhb>Start</button><button id=rht style="flex:1;height:60px">TAP with the flash</button></div><div id=rhi></div></div>
+<div class=card><h3>🚦 Red light, green light</h3><div class=row><button class=pri id=tlb>Start (30 s)</button><button id=tlt style="flex:1;height:60px">TAP on GREEN only</button></div><div id=tli></div></div>
+<div class=card><h3>🎡 Party roulette</h3><button class=pri id=prb style="width:100%">Spin!</button><div id=pri2 style="margin-top:8px;font-size:18px"></div></div><div class=card><h3>🎤 Music mode</h3><div class=row><button class=pri id=ms>Start mic</button><select id=mm><option value=beat>Flash on beat</option><option value=pitch>Colour by pitch</option><option value=vol>Brightness by volume</option></select></div>
+Sensitivity<input type=range id=sens min=5 max=100 value=50><div style="height:12px;background:#162033;border-radius:6px"><div id=lvl style="height:100%;width:0;background:#00e0c6;border-radius:6px"></div></div></div>
+<div class=card><h3>🎮 Colour memory</h3><div class=row id=gm></div><div class=row style="margin-top:8px"><button class=pri id=gs>Start</button><span id=gi>Best: 0</span></div></div>
+<div class=card><h3>⚡ Reflex</h3><div class=row><button class=pri id=rb>Start</button><button id=rt style="flex:1;height:64px">TAP on GREEN</button></div><div id=ri>Best: –</div></div>
+<div class=card><h3>🎨 Colour guess</h3><div class=row><button class=pri id=cgb>New round</button><span id=cgi></span></div><div class=row id=cgo style="margin-top:8px"></div></div></div>
+<div class=s id=s3><h1>Automations</h1><div id=al></div><div class=card><h3>New automation</h3><div class=row><input id=an placeholder=Name style="flex:1"><input id=at type=time></div>
+<div class=row style="margin-top:8px"><select id=aa></select><select id=ad><option value="">Daily</option><option value="0,1,2,3,4">Mon–Fri</option><option value="5,6">Weekends</option></select></div><button class=pri id=aadd style="width:100%;margin-top:8px">+ Add automation</button>
+<small>Automations run while the STW Bulb engine is running on this phone.</small></div></div>
+<div class=s id=s4><h1>Settings</h1><div class=card><h3>Add a bulb</h3><b>1 · Connect</b><div id=ap></div><small>Power the bulb until it blinks, join its own Wi-Fi (Smitch_…) in your phone's Wi-Fi settings, then come back.</small>
+<div class=row style="margin:8px 0"><input id=ss placeholder="Home Wi-Fi (2.4 GHz)" style="flex:1"><input id=pw2 placeholder=Password style="flex:1"></div><button class=pri id=cf style="width:100%">Configure bulb</button>
+<p style="margin-top:10px"><b>2 · Discover</b> <small>(back on home Wi-Fi)</small></p><div class=row><button class=pri id=sc>🔍 Find bulbs</button><span id=sr></span></div><p style="margin-top:10px"><b>3 · Finish</b></p><div id=bl></div>
+<small>To reset or change Wi-Fi: switch the bulb off/on 5 times quickly (see Smitch manual), then repeat step 1.</small></div>
+<div class=card><h3>Colour accuracy</h3>Gamma<input type=range id=cg min=10 max=26 value=16>Red<input type=range id=cr min=50 max=100 value=100>Green<input type=range id=cgr min=50 max=100 value=100>Blue<input type=range id=cb min=50 max=100 value=100>
+<div class=row><button onclick="fast('color',[255,255,255])">Test white</button><button onclick="fast('color',[128,128,128])">Test grey</button><button class=pri id=csv>Save</button></div></div>
+<div class=card><h3>Family</h3><div class=row><input id=nm placeholder="Your name" style="flex:1"><button id=nms>Save</button></div><div class=row style="margin-top:8px"><input id=np placeholder="New PIN (4–8 digits)" inputmode=numeric style="flex:1"><button id=nps>Change PIN</button></div></div></div>
+<div id=toast></div><nav id=nav></nav>
+<script>
+const $=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));let ST={bulbs:[],cal:{},auto:[],sc:[]},cur="*",tm={},M=JSON.parse(localStorage.m||"[]"),L=JSON.parse(localStorage.l||"{}"),P=localStorage.pin||"";
+const lg=()=>{localStorage.l=JSON.stringify(L)},li=id=>L[id]||(L[id]={on:0,rgb:[255,180,80],br:100,tp:4000,md:"w"});
+function toast(m){let t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.x);toast.x=setTimeout(()=>t.style.display="none",4000)}
+let CB={},BN=0;window.__cb=(i,j)=>{let f=CB[i];delete CB[i];f(JSON.parse(j))};
+async function api(o,u){try{if(u)o={op:u.split("/").pop()};let j=await new Promise(r=>{let i=++BN;CB[i]=r;Android.call(i,JSON.stringify(o))});if(j.res&&!Array.isArray(j.res))for(let k in j.res)if(!j.res[k].ok)toast("⚠ "+k+" not reachable");return j}catch(e){toast("App error: "+e)}}
+const act=(a,v,m)=>api({op:"act",t:cur,a,v,m}),fast=(a,v,m)=>api({op:"fast",t:cur,a,v,m}),stop=()=>api({op:"fx",name:"stop"}),fxs=n=>api({op:"fx",t:cur,name:n,sp:$("#sp").value,bpm:$("#bpm").value}),slp=m=>{api({op:"fx",t:cur,name:"sleep",sp:m});toast("Fading out over "+m+" min")};
+const SCV={Relax:[[255,120,40],30],Focus:[[255,244,229],100],Movie:[[255,90,20],20],Night:[[255,50,0],10]};
+async function scene(n){stop();let[c,b]=SCV[n];await act("color",c);await act("bright",b)}
+
+function th(k,f,ms=70){let n=Date.now();clearTimeout(tm[k+"x"]);if(!tm[k]||n-tm[k]>ms){tm[k]=n;f()}else tm[k+"x"]=setTimeout(()=>{tm[k]=Date.now();f()},ms)}
+const hsv=(h,s,v)=>{let f=n=>{let k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))},hex=a=>"#"+a.map(x=>x.toString(16).padStart(2,"0")).join(""),rg=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+async function pinui(){let s=await api({op:"pinstate"});$("#pin").style.display="flex";let n=!s.set;$("#pt").textContent=n?"Create a family PIN (4–8 digits)":"Enter family PIN";$("#pb").textContent=n?"Save PIN":"Unlock";$("#pb").dataset.n=n?1:""}
+$("#pb").onclick=async()=>{let v=$("#pi").value;if(v.length<4)return toast("PIN needs 4+ digits");if($("#pb").dataset.n)await api({op:"setpin",pin:v});else if(!(await api({op:"auth",pin:v})).ok){$("#pi").value="";return toast("Wrong PIN")}$("#pi").value="";$("#pin").style.display="none";load()};
+const TB=[["🏠","Home"],["▶","Scenes"],["🎮","Fun"],["⏰","Auto"],["⚙","Settings"]];TB.forEach((t,i)=>{let b=document.createElement("button");b.innerHTML=`<i>${t[0]}</i>${t[1]}`;b.onclick=()=>go(i);$("#nav").append(b)});
+function go(i){if(i!=6)cur=i==0?"*":cur;[...document.querySelectorAll(".s")].forEach(e=>e.classList.toggle("on",e.id=="s"+i));[...$("#nav").children].forEach((e,j)=>e.classList.toggle("sel",j==i));if(i==4||i==0)load()}
+async function load(){let j=await api(0,"/api/state");if(!j)return;ST=j;if(cur!="*"&&!ST.bulbs.find(b=>b.id==cur))cur="*";draw()}
+function draw(){let h=new Date().getHours();$("#hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(ST.name?", "+ST.name:"");let on=ST.bulbs.filter(b=>li(b.id).on).length;$("#sum").textContent=`💡 ${on} lights on · ${ST.bulbs.length} devices`;
+$("#none").style.display=ST.bulbs.length?"none":"block";$("#cards").innerHTML=ST.bulbs.map(b=>{let s=li(b.id);return`<div class="dev ${s.on?"on":""}" onclick="openb('${b.id}')"><div class=row style="justify-content:space-between"><span style="font-size:30px;filter:${s.on?"none":"grayscale(1)"}">💡</span><button class="pw ${s.on?"on":""}" onclick="event.stopPropagation();pw('${b.id}')">⏻</button></div><b>${b.name}</b><small><span class="d ${b.online?"u":""}"></span>${b.online?(s.on?"On":"Off"):"Offline"}</small></div>`}).join("");
+$("#bl").innerHTML=ST.bulbs.map(b=>`<div class=row style="margin:4px 0"><span class="d ${b.online?"u":""}"></span><b>${b.name}</b><small>${b.ip}</small><button onclick="ren('${b.id}')">✎</button><button onclick="api({op:'delbulb',id:'${b.id}'}).then(load)">✕</button></div>`).join("")||"<small>No bulbs yet</small>";
+$("#ap").innerHTML=ST.ap?"✅ Connected to a bulb's own Wi-Fi":"⚪ Not connected to a bulb's Wi-Fi";let c=ST.cal||{};$("#cg").value=(c.g||1.6)*10;$("#cr").value=(c.r||1)*100;$("#cgr").value=(c.gr||1)*100;$("#cb").value=(c.b||1)*100;$("#nm").value=ST.name||"";
+$("#aa").innerHTML='<option value=on>Turn ON</option><option value=off>Turn OFF</option>'+(ST.sc||[]).map(s=>`<option>${s}</option>`).join("")+"<option value=sunrise>Sunrise wake-up</option>";
+$("#al").innerHTML=ST.auto.map(a=>`<div class=card><div class=row style="justify-content:space-between"><div><b>${a.name}</b><p>${a.time} · ${a.action} · ${a.days&&a.days.length?(a.days.length==5?"Mon–Fri":"Weekends"):"Daily"} · ${(ST.bulbs.find(b=>b.id==a.bulb)||{name:"All"}).name}</p></div><div class=row><input type=checkbox ${a.on!==false?"checked":""} onchange="api({op:'togauto',id:'${a.id}'})"><button onclick="api({op:'delauto',id:'${a.id}'}).then(load)">✕</button></div></div></div>`).join("")||"<div class=card><small>No automations yet</small></div>"}
+async function ren(id){let n=prompt("Bulb name");if(n){await api({op:"rename",id,name:n});load()}}
+function openb(id){cur=id;let b=ST.bulbs.find(x=>x.id==id);$("#dn").innerHTML=`${b.name}<br><small><span class="d ${b.online?"u":""}"></span>${b.online?"Online":"Offline"}</small>`;go(6);sync()}
+function back(){cur="*";go(0)}
+function sync(){let s=li(cur);$("#br").value=s.br;$("#bv").textContent=s.br+"%";$("#tp").value=s.tp;$("#tv").textContent=s.tp+" K";$("#mw").classList.toggle("sel",s.md=="w");$("#mc").classList.toggle("sel",s.md=="c");$("#pw_").style.display=s.md=="w"?"block":"none";$("#pc").style.display=s.md=="c"?"block":"none";$("#dp").classList.toggle("on",!!s.on);
+let g=s.md=="c"?hex(s.rgb):"#ffcf6b";$("#glow").style.background=s.on?`radial-gradient(${g}cc,${g}00 70%)`:"#162033"}
+function pw(id){let ids=id=="*"?ST.bulbs.map(b=>b.id):[id],on=!ids.some(i=>li(i).on);ids.forEach(i=>li(i).on=on?1:0);lg();let c=cur;cur=id;act(on?"on":"off",0,1);cur=c;draw();if($("#s6").classList.contains("on"))sync()}
+$("#br").oninput=e=>{li(cur).br=+e.target.value;lg();sync();th("b",()=>fast("bright",+e.target.value,1))};$("#tp").oninput=e=>{let s=li(cur);s.tp=+e.target.value;s.md="w";lg();sync();th("t",()=>fast("temp",s.tp,1))};
+function mode(m){li(cur).md=m;lg();sync();if(m=="w")fast("temp",li(cur).tp,1);else fast("color",li(cur).rgb,1)}
+function setrgb(c){let s=li(cur);s.rgb=c;s.md="c";s.on=1;lg();sync();th("c",()=>fast("color",c,1),60)}
+(()=>{let c=$("#wh"),x=c.getContext("2d"),n=c.width,r=n/2,im=x.createImageData(n,n);for(let y=0;y<n;y++)for(let i=0;i<n;i++){let dx=i-r,dy=y-r,d=Math.hypot(dx,dy);if(d>r)continue;let[R,G,B]=hsv((Math.atan2(dy,dx)*180/Math.PI+360)%360,d/r,1);im.data.set([R,G,B,255],(y*n+i)*4)}x.putImageData(im,0,0);
+let pk=e=>{if(e.buttons==0&&e.type!="pointerdown")return;let b=c.getBoundingClientRect(),dx=(e.clientX-b.left)/b.width*n-r,dy=(e.clientY-b.top)/b.height*n-r,d=Math.min(r,Math.hypot(dx,dy));setrgb(hsv((Math.atan2(dy,dx)*180/Math.PI+360)%360,d/r,1))};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pk(e)};c.onpointermove=pk})();
+function dm(){$("#mem").innerHTML=M.map((c,i)=>`<button class=sw style="background:${c}" onclick="setrgb(rg('${c}'))" ondblclick="M.splice(${i},1);sv()"></button>`).join("")+`<button class=sw onclick="M.push(hex(li(cur).rgb));sv()">＋</button>`}function sv(){localStorage.m=JSON.stringify(M);dm()}dm();
+const SCN={Relax:"#f0a050,#d06030",Focus:"#5fb4e8,#2a6fb0",Movie:"#6a3d9a,#2b1a55",Night:"#31457a,#101a3a"};$("#scn").innerHTML=Object.keys(SCN).map(k=>`<button class=sc style="background:linear-gradient(135deg,${SCN[k]})" onclick="scene('${k}')">${k}</button>`).join("");
+$("#fxl").innerHTML=[["candle","🕯 Candle"],["rainbow","🌈 Rainbow"],["strobe","⚡ Strobe"],["beat","🎧 Beat jump"],["storm","⛈ Storm"],["ocean","🌊 Ocean"],["siren","🚓 Siren"],["heart","❤ Heartbeat"],["sunrise","🌅 Sunrise"],["stop","⏹ Stop"]].map(e=>`<button class=chip onclick="fxs('${e[0]}')">${e[1]}</button>`).join("");
+$("#sc").onclick=async()=>{$("#sr").textContent="Searching…";let j=await api(0,"/api/scan");if(!j)return;let n=j.found.filter(ip=>!ST.bulbs.some(b=>b.ip==ip));$("#sr").textContent=j.found.length?"Found "+j.found.length:"None — is the bulb on & on this Wi-Fi?";for(let ip of n)await api({op:"addbulb",ip,name:"Bulb "+(ST.bulbs.length+n.indexOf(ip)+1)});load()};
+$("#cf").onclick=async()=>{if(!$("#ss").value)return toast("Enter Wi-Fi name");toast("Sending… stay on the bulb's Wi-Fi");let j=await api({op:"setup",ssid:$("#ss").value,pw:$("#pw2").value});toast(j&&j.res.length==5&&j.res.every(x=>x)?"Done ✅ Reconnect to home Wi-Fi, then Find bulbs":"Failed — are you on the bulb's Wi-Fi?")};
+$("#csv").onclick=()=>api({op:"cal",cal:{g:$("#cg").value/10,r:$("#cr").value/100,gr:$("#cgr").value/100,b:$("#cb").value/100}}).then(()=>toast("Saved"));
+$("#nms").onclick=()=>api({op:"setname",name:$("#nm").value}).then(load);$("#nps").onclick=()=>{let v=$("#np").value;if(v.length<4)return toast("PIN needs 4+ digits");api({op:"setpin",pin:v}).then(()=>{P=v;localStorage.pin=v;$("#np").value="";toast("PIN changed")})};
+$("#aadd").onclick=()=>{if(!$("#at").value)return toast("Pick a time");api({op:"addauto",name:$("#an").value||"Automation",time:$("#at").value,action:$("#aa").value,days:$("#ad").value?$("#ad").value.split(",").map(Number):[],bulb:cur}).then(()=>{$("#an").value="";load()})};
+let mic=null,lb=0,hh=0,avg=.02;$("#ms").onclick=async()=>{if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null;$("#ms").textContent="Start mic";return}
+try{let st=await navigator.mediaDevices.getUserMedia({audio:true}),ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);mic={st,ac,an};$("#ms").textContent="Stop mic";stop();lp()}catch(e){toast("Allow microphone (needs localhost or https)")}};
+function lp(){if(!mic)return;let d=new Uint8Array(mic.an.frequencyBinCount);mic.an.getByteFrequencyData(d);let lo=0,al=0,mx=1;for(let i=0;i<d.length;i++){al+=d[i];if(i>0&&i<8)lo+=d[i];if(d[i]>d[mx])mx=i}lo/=1785;al/=d.length*255;let s=$("#sens").value/50,lv=Math.min(1,al*s*3),m=$("#mm").value,n=Date.now();$("#lvl").style.width=lv*100+"%";
+if(m=="beat"){avg=avg*.95+lo*.05;if(lo*s>avg*1.35+.05&&n-lb>170){lb=n;hh=(hh+.13+Math.random()*.25)%1;fast("color",hsv(hh*360,1,1))}}else if(m=="pitch"){if(lv>.05)th("p",()=>fast("color",hsv(mx/d.length*1080%360,1,1)),90)}else th("v",()=>fast("bright",Math.max(5,lv*100)),90);requestAnimationFrame(lp)}
+const GC=[["#e33",[255,0,0]],["#2b4",[0,255,0]],["#36f",[0,0,255]],["#fb0",[255,190,0]]];let seq=[],pos=0,busy=0,best=+localStorage.b||0;$("#gm").innerHTML=GC.map((c,i)=>`<button class=g id=g${i} style="background:${c[0]}" onclick="tap(${i})"></button>`).join("");
+async function fl(i,ms){$("#g"+i).classList.add("on");fast("color",GC[i][1]);await sl(ms);$("#g"+i).classList.remove("on");fast("color",[0,0,0]);await sl(170)}
+async function show(){busy=1;pos=0;$("#gi").textContent="Watch… round "+seq.length;await sl(600);for(let i of seq)await fl(i,450);busy=0;$("#gi").textContent="Your turn! Best: "+best}$("#gs").onclick=()=>{stop();seq=[Math.random()*4|0];show()};
+async function tap(i){if(busy||!seq.length)return;busy=1;await fl(i,220);busy=0;if(i!=seq[pos]){let sc=seq.length-1;if(sc>best){best=sc;localStorage.b=sc}$("#gi").textContent="Game over! Score "+sc+" · Best "+best;seq=[];for(let k=0;k<3;k++){fast("color",[255,0,0]);await sl(200);fast("color",[0,0,0]);await sl(200)}return}if(++pos==seq.length){seq.push(Math.random()*4|0);show()}}
+let rs=0,rid=0,t0=0,bR=+localStorage.r||0;$("#rb").onclick=async()=>{stop();let me=++rid;rs=1;fast("color",[255,0,0]);$("#ri").textContent="Wait for GREEN…";await sl(2000+Math.random()*4000);if(me!=rid)return;rs=2;t0=performance.now();fast("color",[0,255,0])};
+$("#rt").onclick=()=>{if(rs==1){rid++;rs=0;$("#ri").textContent="Too early! 😅";fast("color",[255,0,0])}else if(rs==2){let t=Math.round(performance.now()-t0);rs=0;let nb=!bR||t<bR;if(nb){bR=t;localStorage.r=t}$("#ri").textContent=t+" ms"+(nb?" 🏆 new best":"")+" · Best "+bR+" ms"}};
+const CN={Red:[255,0,0],Green:[0,255,0],Blue:[0,0,255],Yellow:[255,200,0],Purple:[150,0,255],Cyan:[0,255,255],Pink:[255,40,140],Orange:[255,90,0]};let ans="",cs=0;
+$("#cgb").onclick=()=>{stop();let k=Object.keys(CN).sort(()=>Math.random()-.5).slice(0,4);ans=k[Math.random()*4|0];fast("color",CN[ans]);$("#cgi").textContent="Score "+cs+" — what colour is it?";$("#cgo").innerHTML=k.map(n=>`<button class=chip onclick="gu('${n}')">${n}</button>`).join("")};
+function gu(n){if(n==ans){cs++;toast("✅ Correct!")}else{toast("❌ It was "+ans);cs=0}$("#cgo").innerHTML="";$("#cgi").textContent="Score "+cs}
+pinui();go(0);setInterval(()=>{if($("#s0").classList.contains("on"))load()},15000);
+
+$("#sy").onclick=()=>{window.syo=!window.syo;Android.sync(window.syo);$("#sy").textContent=window.syo?"⏹ Stop screen sync":"Start screen sync"};
+let hz=0,hg=0;$("#hh1").onclick=()=>{stop();hz=Math.random()*360|0;fast("color",hsv(hz,1,1));$("#hhi").textContent="Guess the hue on the slider";hg=1};
+$("#hh2").onclick=()=>{if(!hg)return;let g=+$("#hhs").value,d=Math.abs(g-hz);d=Math.min(d,360-d);$("#hhi").textContent="Off by "+d+"° → "+Math.max(0,100-d*2)+" points";hg=0};
+let rid2=0,rtp=[];$("#rht").onclick=()=>rtp.push(performance.now());
+$("#rhb").onclick=async()=>{stop();let me=++rid2,fl=[];rtp=[];$("#rhi").textContent="Tap in time with the flashes!";for(let i=0;i<10&&me==rid2;i++){fl.push(performance.now()+40);fast("color",[255,255,255]);await sl(120);fast("color",[0,0,40]);await sl(480)}
+if(me==rid2){let ds=rtp.map(t=>Math.min(...fl.map(f=>Math.abs(f-t)))),a=ds.length?Math.round(ds.reduce((x,y)=>x+y)/ds.length):0;$("#rhi").textContent=rtp.length<4?"Too few taps!":"Average offset "+a+" ms → "+Math.max(0,100-Math.round(a/3))+" points"}};
+let tls=0,tlsc=0,tlg=0;$("#tlb").onclick=async()=>{stop();let me=++tls;tlsc=0;let end=Date.now()+30000;while(Date.now()<end&&me==tls){tlg=Math.random()<.5;fast("color",tlg?[0,255,0]:[255,0,0]);$("#tli").textContent="Score "+tlsc+" · "+Math.ceil((end-Date.now())/1000)+"s";await sl(700+Math.random()*1300)}if(me==tls){tlg=0;fast("color",[0,0,255]);$("#tli").textContent="Final score "+tlsc+" 🏁"}};
+$("#tlt").onclick=()=>{if(tlg){tlsc++;tlg=0}else tlsc-=2;$("#tli").textContent="Score "+tlsc};
+const DR=["Do 10 jumping jacks","Sing a line of a song","Tell a funny memory","Dance for 15 seconds","Give someone a compliment","Do your best animal sound","Hug the person next to you","Make a silly face"];
+$("#prb").onclick=async()=>{stop();let c=Object.keys(CN);for(let i=0;i<14;i++){let k=c[Math.random()*c.length|0];fast("color",CN[k]);await sl(80+i*30);if(i==13)$("#pri2").textContent=k+": "+DR[Math.random()*DR.length|0]}};
+</script></body></html>
